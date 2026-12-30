@@ -383,7 +383,7 @@
                 <button type="button" onclick="closeModal('upload-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form onsubmit="submitPublicUpload(event)" class="space-y-3">
-                <input id="up-title" required type="text" placeholder="শিরোনাম / Title" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <input id="up-title" type="text" placeholder="শিরোনাম / Title (ঐচ্ছিক)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 <div class="grid grid-cols-2 gap-3">
                     <select id="up-type" onchange="syncUploadInputMode()" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                     <select id="up-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
@@ -510,7 +510,7 @@
 
                     <form onsubmit="adminUploadProgramPdf(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
                         <h4 class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-file-pdf mr-1.5"></i>অনুষ্ঠান সূচি / Program PDF আপলোড (শুধুমাত্র অ্যাডমিন)</h4>
-                        <input id="adm-prog-title" required type="text" placeholder="অনুষ্ঠান সূচির শিরোনাম" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adm-prog-title" type="text" placeholder="অনুষ্ঠান সূচির শিরোনাম (ঐচ্ছিক)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <select id="adm-prog-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                             <input id="adm-prog-year" type="text" placeholder="সাল (যেমন: 2026)" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
@@ -554,7 +554,7 @@
                                 <option value="other">অন্যান্য (Other / PDF)</option>
                             </select>
                         </div>
-                        <input id="adm-item-title" required type="text" placeholder="শিরোনাম" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adm-item-title" type="text" placeholder="শিরোনাম (ঐচ্ছিক)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <textarea id="adm-item-text" rows="3" placeholder="টেক্সট লিখুন (Text সিলেক্ট করলে)..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></textarea>
                         <div id="adm-item-media-box" class="hidden space-y-2">
                             <input id="adm-item-url" type="url" placeholder="URL (Image / Video / Link / PDF)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
@@ -959,6 +959,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
         function handleAdminProgramFileChange(e) {
             selectedAdminProgramFile = e.target.files?.[0] || null;
+            fillTitleFromFile(selectedAdminProgramFile, 'adm-prog-title');
             const el = document.getElementById('adm-prog-file-info');
             if (el) el.textContent = selectedAdminProgramFile ? `সিলেক্টেড: ${selectedAdminProgramFile.name}` : 'PDF নির্বাচন করুন বা নিচে URL দিন';
         }
@@ -971,7 +972,6 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const year = (document.getElementById('adm-prog-year')?.value || '').trim() || null;
             const event_date = (document.getElementById('adm-prog-date')?.value || '').trim() || null;
             let url = (document.getElementById('adm-prog-url')?.value || '').trim();
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             if (selectedAdminProgramFile) {
                 const cleanName = selectedAdminProgramFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const path = `programs/program_${Date.now()}_${cleanName}`;
@@ -1063,6 +1063,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         async function handleAdminCustomFileUpload(e) {
             const file = e.target.files?.[0];
             if (!file) return;
+            fillTitleFromFile(file, 'adm-item-title');
             if (sb && isAdminAuthenticated) {
                 const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const path = `custom_menus/item_${Date.now()}_${cleanName}`;
@@ -1091,7 +1092,6 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const title = normalizeBanglaSpelling((document.getElementById('adm-item-title')?.value || '').trim());
             const text = normalizeBanglaSpelling((document.getElementById('adm-item-text')?.value || '').trim());
             const url = (document.getElementById('adm-item-url')?.value || '').trim();
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             customMenuEntries.unshift({
                 id: 'entry_' + Date.now(),
                 menuId, submenu, kind, title, text, url,
@@ -1540,7 +1540,21 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             document.getElementById('up-yt-box')?.classList.toggle('hidden', t !== 'shastrapath' && uploadSourceMode !== 'youtube');
             document.getElementById('up-source-mode-box')?.classList.toggle('hidden', t !== 'sangeetpath');
         }
-        function handlePublicFileChange(e) { selectedUploadFiles = Array.from(e.target.files || []); document.getElementById('up-file-info').textContent = `${selectedUploadFiles.length}টি ফাইল নির্বাচিত`; }
+        function fillTitleFromFile(file, inputId) {
+            const input = document.getElementById(inputId);
+            if (!file || !input) return;
+            const currentTitle = input.value.trim();
+            if (currentTitle && input.dataset.autoTitle !== currentTitle) return;
+            const fileTitle = file.name.replace(/\.[^.]+$/, '').trim() || file.name;
+            input.value = fileTitle;
+            input.dataset.autoTitle = fileTitle;
+        }
+
+        function handlePublicFileChange(e) {
+            selectedUploadFiles = Array.from(e.target.files || []);
+            fillTitleFromFile(selectedUploadFiles[0], 'up-title');
+            document.getElementById('up-file-info').textContent = `${selectedUploadFiles.length}টি ফাইল নির্বাচিত`;
+        }
 
         async function submitPublicUpload(e) {
             e.preventDefault();
@@ -1554,7 +1568,6 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const festival = normalizeBanglaSpelling(document.getElementById('up-festival')?.value || FESTIVALS[0]);
             const year = (document.getElementById('up-year')?.value || '').trim() || null;
             const event_date = (document.getElementById('up-date')?.value || '').trim() || null;
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             if (!sb) { showToast('Supabase সংযুক্ত নয়', 'error'); return; }
 
             const submitBtn = e.target.querySelector('button[type="submit"]');
