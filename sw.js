@@ -1,4 +1,4 @@
-const CACHE_NAME = 'satyadharma-pwa-v3';
+const CACHE_NAME = 'satyadharma-pwa-v4';
 const STATIC_ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -64,6 +64,20 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname.includes('supabase.co')) return;
+
+  if (req.mode === 'navigate' && url.origin === self.location.origin) {
+    const cachedPage = caches.match('/index.html');
+    const freshPage = fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        return caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).then(() => res);
+      }
+      return res;
+    }).catch(() => cachedPage);
+    event.waitUntil(freshPage.then(() => undefined));
+    event.respondWith(cachedPage.then((cached) => cached || freshPage));
+    return;
+  }
 
   event.respondWith(
     fetch(req)

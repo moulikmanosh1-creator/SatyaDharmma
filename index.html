@@ -19,6 +19,7 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2741065594479981" crossorigin="anonymous"></script>
     <title>সত্যধর্ম্ম / SATYADHARMA — Digital Archive</title>
 
+    <link rel="preconnect" href="https://syihyutksmhliebvrhgo.supabase.co">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -214,7 +215,7 @@
                     </div>
                     <div class="lg:col-span-5 space-y-3">
                         <div onclick="openInvitationViewer()" class="relative rounded-2xl overflow-hidden border border-gold-400/35 aspect-[4/3] cursor-zoom-in bg-midnight">
-                            <img id="upcoming-img" src="https://placehold.co/800x600/121826/E2BA5A?text=Satyadharma+Invitation+Letter" alt="Invitation" onerror="handleImageFallback(this, 'Invitation')" class="w-full h-full object-contain p-2">
+                            <img id="upcoming-img" src="https://placehold.co/800x600/121826/E2BA5A?text=Satyadharma+Invitation+Letter" alt="Invitation" fetchpriority="high" decoding="async" onerror="handleImageFallback(this, 'Invitation')" class="w-full h-full object-contain p-2">
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="openInvitationViewer()" class="flex-1 py-2 px-3 rounded-xl bg-obsidian/80 border border-gold-400/45 text-gold-200 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-regular fa-eye"></i><span>View</span></button>
@@ -382,7 +383,7 @@
                 <button type="button" onclick="closeModal('upload-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form onsubmit="submitPublicUpload(event)" class="space-y-3">
-                <input id="up-title" required type="text" placeholder="শিরোনাম / Title" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <input id="up-title" type="text" placeholder="শিরোনাম / Title (ঐচ্ছিক)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 <div class="grid grid-cols-2 gap-3">
                     <select id="up-type" onchange="syncUploadInputMode()" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                     <select id="up-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
@@ -509,7 +510,7 @@
 
                     <form onsubmit="adminUploadProgramPdf(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
                         <h4 class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-file-pdf mr-1.5"></i>অনুষ্ঠান সূচি / Program PDF আপলোড (শুধুমাত্র অ্যাডমিন)</h4>
-                        <input id="adm-prog-title" required type="text" placeholder="অনুষ্ঠান সূচির শিরোনাম" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adm-prog-title" type="text" placeholder="অনুষ্ঠান সূচির শিরোনাম (ঐচ্ছিক)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <select id="adm-prog-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                             <input id="adm-prog-year" type="text" placeholder="সাল (যেমন: 2026)" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
@@ -553,7 +554,7 @@
                                 <option value="other">অন্যান্য (Other / PDF)</option>
                             </select>
                         </div>
-                        <input id="adm-item-title" required type="text" placeholder="শিরোনাম" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adm-item-title" type="text" placeholder="শিরোনাম (ঐচ্ছিক)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <textarea id="adm-item-text" rows="3" placeholder="টেক্সট লিখুন (Text সিলেক্ট করলে)..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></textarea>
                         <div id="adm-item-media-box" class="hidden space-y-2">
                             <input id="adm-item-url" type="url" placeholder="URL (Image / Video / Link / PDF)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
@@ -640,14 +641,14 @@
                     <button type="button" onclick="closeModal('image-zoom-modal')" class="px-3 py-1.5 rounded-xl bg-surface text-white cursor-pointer">বন্ধ</button>
                 </div>
             </div>
-            <img id="zoom-img-el" src="" alt="Zoom" onerror="handleImageFallback(this, 'Image')" class="max-h-[80vh] object-contain rounded-2xl">
+            <img id="zoom-img-el" src="" alt="Zoom" decoding="async" onerror="handleImageFallback(this, 'Image')" class="max-h-[80vh] object-contain rounded-2xl">
         </div>
     </div>
 
     <div id="inv-viewer-modal" onclick="if(event.target===this) closeModal('inv-viewer-modal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
         <div class="glass-card rounded-3xl max-w-2xl w-full p-5 space-y-4">
             <div class="flex justify-between"><h3 class="font-bold text-gold-300">নিমন্ত্রণপত্র</h3><button type="button" onclick="closeModal('inv-viewer-modal')" class="text-slate-400 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button></div>
-            <img id="inv-viewer-img" src="" alt="Invitation" onerror="handleImageFallback(this, 'Invitation')" class="w-full max-h-[65vh] object-contain rounded-2xl">
+            <img id="inv-viewer-img" src="" alt="Invitation" decoding="async" onerror="handleImageFallback(this, 'Invitation')" class="w-full max-h-[65vh] object-contain rounded-2xl">
         </div>
     </div>
 
@@ -958,6 +959,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
         function handleAdminProgramFileChange(e) {
             selectedAdminProgramFile = e.target.files?.[0] || null;
+            fillTitleFromFile(selectedAdminProgramFile, 'adm-prog-title');
             const el = document.getElementById('adm-prog-file-info');
             if (el) el.textContent = selectedAdminProgramFile ? `সিলেক্টেড: ${selectedAdminProgramFile.name}` : 'PDF নির্বাচন করুন বা নিচে URL দিন';
         }
@@ -970,7 +972,6 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const year = (document.getElementById('adm-prog-year')?.value || '').trim() || null;
             const event_date = (document.getElementById('adm-prog-date')?.value || '').trim() || null;
             let url = (document.getElementById('adm-prog-url')?.value || '').trim();
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             if (selectedAdminProgramFile) {
                 const cleanName = selectedAdminProgramFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const path = `programs/program_${Date.now()}_${cleanName}`;
@@ -1062,6 +1063,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         async function handleAdminCustomFileUpload(e) {
             const file = e.target.files?.[0];
             if (!file) return;
+            fillTitleFromFile(file, 'adm-item-title');
             if (sb && isAdminAuthenticated) {
                 const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const path = `custom_menus/item_${Date.now()}_${cleanName}`;
@@ -1090,7 +1092,6 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const title = normalizeBanglaSpelling((document.getElementById('adm-item-title')?.value || '').trim());
             const text = normalizeBanglaSpelling((document.getElementById('adm-item-text')?.value || '').trim());
             const url = (document.getElementById('adm-item-url')?.value || '').trim();
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             customMenuEntries.unshift({
                 id: 'entry_' + Date.now(),
                 menuId, submenu, kind, title, text, url,
@@ -1539,7 +1540,21 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             document.getElementById('up-yt-box')?.classList.toggle('hidden', t !== 'shastrapath' && uploadSourceMode !== 'youtube');
             document.getElementById('up-source-mode-box')?.classList.toggle('hidden', t !== 'sangeetpath');
         }
-        function handlePublicFileChange(e) { selectedUploadFiles = Array.from(e.target.files || []); document.getElementById('up-file-info').textContent = `${selectedUploadFiles.length}টি ফাইল নির্বাচিত`; }
+        function fillTitleFromFile(file, inputId) {
+            const input = document.getElementById(inputId);
+            if (!file || !input) return;
+            const currentTitle = input.value.trim();
+            if (currentTitle && input.dataset.autoTitle !== currentTitle) return;
+            const fileTitle = file.name.replace(/\.[^.]+$/, '').trim() || file.name;
+            input.value = fileTitle;
+            input.dataset.autoTitle = fileTitle;
+        }
+
+        function handlePublicFileChange(e) {
+            selectedUploadFiles = Array.from(e.target.files || []);
+            fillTitleFromFile(selectedUploadFiles[0], 'up-title');
+            document.getElementById('up-file-info').textContent = `${selectedUploadFiles.length}টি ফাইল নির্বাচিত`;
+        }
 
         async function submitPublicUpload(e) {
             e.preventDefault();
@@ -1553,7 +1568,6 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const festival = normalizeBanglaSpelling(document.getElementById('up-festival')?.value || FESTIVALS[0]);
             const year = (document.getElementById('up-year')?.value || '').trim() || null;
             const event_date = (document.getElementById('up-date')?.value || '').trim() || null;
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             if (!sb) { showToast('Supabase সংযুক্ত নয়', 'error'); return; }
 
             const submitBtn = e.target.querySelector('button[type="submit"]');
@@ -1743,7 +1757,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const festText = normalizeBanglaSpelling(item.festival || '');
             let preview = '';
             if (ytId) {
-                preview = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+                preview = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" loading="lazy" title="YouTube video" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
             } else if (isPdf) {
                 preview = `<button type="button" onclick="openMediaItemView('${item.id}')" class="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-midnight via-surface to-obsidian p-4 text-center cursor-pointer group">
                     <span class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-gold-300 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
@@ -1753,7 +1767,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
                     <span class="text-[11px] text-slate-400">বড় করে দেখতে View চাপুন</span>
                 </button>`;
             } else {
-                preview = `<img onclick="openImageZoom('${safeTitle}','${safeUrl}','${item.id}')" src="${item.url}" onerror="handleImageFallback(this, '${safeTitle}')" class="media-thumb w-full h-full object-cover cursor-zoom-in">`;
+                preview = `<img loading="lazy" decoding="async" onclick="openImageZoom('${safeTitle}','${safeUrl}','${item.id}')" src="${item.url}" onerror="handleImageFallback(this, '${safeTitle}')" class="media-thumb w-full h-full object-cover cursor-zoom-in">`;
             }
             return `<article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
                 <div class="${isPdf ? 'h-32' : 'aspect-[16/10]'} bg-obsidian">${preview}</div>
@@ -1783,10 +1797,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             if (entry.kind === 'text') {
                 body = `<p class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">${normalizeBanglaSpelling(entry.text || '')}</p>`;
             } else if (entry.kind === 'image') {
-                body = `<img src="${entry.url}" onerror="handleImageFallback(this, 'Image')" class="w-full aspect-[16/10] object-cover rounded-xl">`;
+                body = `<img loading="lazy" decoding="async" src="${entry.url}" onerror="handleImageFallback(this, 'Image')" class="w-full aspect-[16/10] object-cover rounded-xl">`;
             } else if (entry.kind === 'video') {
                 body = ytId
-                    ? `<div class="aspect-video rounded-xl overflow-hidden"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe></div>`
+                    ? `<div class="aspect-video rounded-xl overflow-hidden"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" loading="lazy" title="YouTube video" allowfullscreen></iframe></div>`
                     : `<a href="${entry.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-gold-300 underline">ভিডিও লিংক খুলুন</a>`;
             } else if (entry.kind === 'link') {
                 body = `<a href="${entry.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-400/40 text-gold-200 text-xs font-bold"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>লিংক খুলুন</span></a>`;
@@ -1809,7 +1823,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             const item = items[slideIndex % items.length];
             const ytId = extractYouTubeId(item.url);
             const img = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : (isPdfUrl(item.url) ? 'https://placehold.co/1200x500/121826/E2BA5A?text=PDF+Program+Schedule' : item.url);
-            el.innerHTML = `<img src="${img}" onerror="handleImageFallback(this, 'Highlight')" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 to-transparent flex items-end p-6"><h3 class="text-2xl font-bold text-white">${normalizeBanglaSpelling(item.title)}</h3></div>`;
+            el.innerHTML = `<img loading="lazy" decoding="async" src="${img}" onerror="handleImageFallback(this, 'Highlight')" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 to-transparent flex items-end p-6"><h3 class="text-2xl font-bold text-white">${normalizeBanglaSpelling(item.title)}</h3></div>`;
         }
         function prevSlide() { slideIndex = Math.max(0, slideIndex - 1); renderSlider(); }
         function nextSlide() { slideIndex++; renderSlider(); }
@@ -1872,47 +1886,45 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             renderUpcomingUtsab();
             if (!sb) return;
 
-            const upcomingPromise = sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle().then(({ data: u }) => {
-                if (u) {
-                    upcomingUtsab = {
-                        title: normalizeBanglaSpelling(u.title),
-                        date: normalizeBanglaSpelling(u.date),
-                        venue: normalizeBanglaSpelling(u.venue),
-                        desc: normalizeBanglaSpelling(u.description),
-                        img: u.image_url || ''
-                    };
-                    try { localStorage.setItem(UPCOMING_UTSAB_CACHE_KEY, JSON.stringify(upcomingUtsab)); } catch (_) {}
-                }
-                renderUpcomingUtsab();
-            });
-
-            const { data: s } = await sb.auth.getSession();
-            isAdminAuthenticated = Boolean(s?.session);
-            const { data: logoSetting } = await sb.from('site_settings').select('value').eq('key', 'brand_logo').maybeSingle();
-            if (logoSetting?.value) { brandLogoUrl = logoSetting.value; localStorage.setItem('satyadharma_brand_logo', brandLogoUrl); }
-            const { data: yearsSetting } = await sb.from('site_settings').select('value').eq('key', 'custom_years').maybeSingle();
-            if (yearsSetting?.value) {
-                try { const parsed = JSON.parse(yearsSetting.value); if (Array.isArray(parsed)) { adminCustomYears = parsed; localStorage.setItem('satyadharma_custom_years', JSON.stringify(adminCustomYears)); } } catch (_) {}
+            const [sessionResult, settingsResult, mediaResult, upcomingResult] = await Promise.all([
+                sb.auth.getSession(),
+                sb.from('site_settings').select('key, value').in('key', ['brand_logo', 'custom_years', 'media_views', 'custom_menus', 'custom_menu_entries']),
+                sb.from('media_items').select('*').order('created_at', { ascending: false }),
+                sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle()
+            ]);
+            isAdminAuthenticated = Boolean(sessionResult.data?.session);
+            const settings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
+            if (settings.brand_logo) { brandLogoUrl = settings.brand_logo; localStorage.setItem('satyadharma_brand_logo', brandLogoUrl); }
+            if (settings.custom_years) {
+                try { const parsed = JSON.parse(settings.custom_years); if (Array.isArray(parsed)) { adminCustomYears = parsed; localStorage.setItem('satyadharma_custom_years', JSON.stringify(adminCustomYears)); } } catch (_) {}
             }
-            const { data: viewsSetting } = await sb.from('site_settings').select('value').eq('key', 'media_views').maybeSingle();
-            if (viewsSetting?.value) {
-                try { const parsedViews = JSON.parse(viewsSetting.value); if (parsedViews && typeof parsedViews === 'object') { mediaViewCounts = { ...mediaViewCounts, ...parsedViews }; localStorage.setItem('satyadharma_view_counts', JSON.stringify(mediaViewCounts)); } } catch (_) {}
+            if (settings.media_views) {
+                try { const parsedViews = JSON.parse(settings.media_views); if (parsedViews && typeof parsedViews === 'object') { mediaViewCounts = { ...mediaViewCounts, ...parsedViews }; localStorage.setItem('satyadharma_view_counts', JSON.stringify(mediaViewCounts)); } } catch (_) {}
             }
-            const { data: menusSetting } = await sb.from('site_settings').select('value').eq('key', 'custom_menus').maybeSingle();
-            if (menusSetting?.value) {
-                try { const parsedMenus = JSON.parse(menusSetting.value); if (Array.isArray(parsedMenus) && parsedMenus.length) { menuConfig = parsedMenus; localStorage.setItem('satyadharma_menus', JSON.stringify(menuConfig)); } } catch (_) {}
+            if (settings.custom_menus) {
+                try { const parsedMenus = JSON.parse(settings.custom_menus); if (Array.isArray(parsedMenus) && parsedMenus.length) { menuConfig = parsedMenus; localStorage.setItem('satyadharma_menus', JSON.stringify(menuConfig)); } } catch (_) {}
             }
-            const { data: entriesSetting } = await sb.from('site_settings').select('value').eq('key', 'custom_menu_entries').maybeSingle();
-            if (entriesSetting?.value) {
-                try { const parsedEntries = JSON.parse(entriesSetting.value); if (Array.isArray(parsedEntries)) { customMenuEntries = parsedEntries; localStorage.setItem('satyadharma_custom_entries', JSON.stringify(customMenuEntries)); } } catch (_) {}
+            if (settings.custom_menu_entries) {
+                try { const parsedEntries = JSON.parse(settings.custom_menu_entries); if (Array.isArray(parsedEntries)) { customMenuEntries = parsedEntries; localStorage.setItem('satyadharma_custom_entries', JSON.stringify(customMenuEntries)); } } catch (_) {}
+            }
+            const upcoming = upcomingResult.data;
+            if (upcoming) {
+                upcomingUtsab = {
+                    title: normalizeBanglaSpelling(upcoming.title),
+                    date: normalizeBanglaSpelling(upcoming.date),
+                    venue: normalizeBanglaSpelling(upcoming.venue),
+                    desc: normalizeBanglaSpelling(upcoming.description),
+                    img: upcoming.image_url || ''
+                };
+                try { localStorage.setItem(UPCOMING_UTSAB_CACHE_KEY, JSON.stringify(upcomingUtsab)); } catch (_) {}
             }
             applyBrandLogo();
-            const { data: rows } = await sb.from('media_items').select('*').order('created_at', { ascending: false });
+            const rows = mediaResult.data;
             if (Array.isArray(rows)) {
                 mediaItems = rows;
                 knownApprovedIds = new Set(rows.filter(r => r.status === 'approved').map(r => String(r.id)));
             }
-            await upcomingPromise;
+            renderUpcomingUtsab();
             renderAllMenuUI();
             syncUtsavFilterOptions();
             renderSlider(); renderAllSections(); if (isAdminAuthenticated) syncAdminUI();
