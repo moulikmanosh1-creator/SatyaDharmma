@@ -8,6 +8,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
+    <meta name="description" content="সত্যধর্ম্মের পবিত্র ডিজিটাল সংরক্ষণাগার — উপাসনা, উৎসব, অনুষ্ঠান ও গুরুত্বপূর্ণ তথ্য।">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="সত্যধর্ম্ম / SATYADHARMA — Digital Archive">
+    <meta property="og:description" content="সত্যধর্ম্মের পবিত্র ডিজিটাল সংরক্ষণাগার — উপাসনা, উৎসব, অনুষ্ঠান ও গুরুত্বপূর্ণ তথ্য।">
+    <meta property="og:image" content="https://placehold.co/1200x630/07090F/E2BA5A?text=SATYADHARMA">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="https://placehold.co/192x192/07090F/E2BA5A?text=SD">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2741065594479981" crossorigin="anonymous"></script>
@@ -123,6 +129,9 @@
                     <i class="fa-solid fa-eye text-[10px]"></i>
                     <span id="visitor-count">1</span>
                 </div>
+                <button type="button" onclick="shareWebsite()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer" title="ওয়েবসাইট শেয়ার করুন" aria-label="ওয়েবসাইট শেয়ার করুন">
+                    <i class="fa-solid fa-share-nodes text-sm sm:text-base"></i>
+                </button>
 
                 <div class="relative">
                     <button type="button" onclick="toggleNotifPanel()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer">
@@ -188,6 +197,7 @@
         </div>
         <div id="drawer-menu-list" class="space-y-2 flex-1"></div>
         <div class="pt-3 border-t border-gold-400/15 space-y-2 mt-auto">
+            <button type="button" onclick="toggleMenuDrawer(false); shareWebsite();" class="w-full py-2.5 rounded-xl bg-gold-500/15 border border-gold-400/40 text-gold-200 text-xs font-bold cursor-pointer"><i class="fa-solid fa-share-nodes mr-1.5"></i>ওয়েবসাইট শেয়ার করুন</button>
             <button type="button" onclick="toggleMenuDrawer(false); handlePwaInstallClick();" class="w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">ফোনে অ্যাপ ইনস্টল করুন / Install App</button>
             <button type="button" onclick="toggleMenuDrawer(false); openUploadModal();" class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">ফাইল আপলোড / Upload</button>
             <button type="button" onclick="toggleMenuDrawer(false); openAdminModal();" class="w-full py-2.5 rounded-xl bg-surface border border-gold-400/30 text-gold-200 text-xs font-semibold cursor-pointer">অ্যাডমিন প্যানেল / Admin</button>
@@ -1634,12 +1644,60 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
         function downloadInvitationLetter() { downloadMediaFile(upcomingUtsab.img, 'satyadharma-invitation'); }
 
-        async function shareInvitationLetter() {
+        async function copyWebsiteLink() {
+            const url = location.href;
             try {
-                if (navigator.share) { await navigator.share({ title: upcomingUtsab.title, text: upcomingUtsab.desc, url: location.href }); return; }
-                await navigator.clipboard?.writeText(location.href);
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const input = document.createElement('textarea');
+                    input.value = url;
+                    input.setAttribute('readonly', '');
+                    input.style.position = 'fixed';
+                    input.style.opacity = '0';
+                    document.body.appendChild(input);
+                    input.select();
+                    document.execCommand('copy');
+                    input.remove();
+                }
                 showToast('লিংক কপি হয়েছে!');
-            } catch (_) {}
+            } catch (_) {
+                showToast('লিংক কপি করা যায়নি', 'error');
+            }
+        }
+
+        async function shareWebsite() {
+            const shareData = {
+                title: 'সত্যধর্ম্ম / SATYADHARMA',
+                text: 'সত্যধর্ম্মের ডিজিটাল সংরক্ষণাগার দেখুন',
+                url: location.href
+            };
+            try {
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                    return;
+                }
+                await copyWebsiteLink();
+            } catch (error) {
+                if (error && error.name !== 'AbortError') await copyWebsiteLink();
+            }
+        }
+
+        async function shareInvitationLetter() {
+            const shareData = {
+                title: upcomingUtsab.title,
+                text: upcomingUtsab.desc,
+                url: location.href
+            };
+            try {
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                    return;
+                }
+                await copyWebsiteLink();
+            } catch (error) {
+                if (error && error.name !== 'AbortError') await copyWebsiteLink();
+            }
         }
 
         function openImageZoom(title, url, id) {
