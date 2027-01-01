@@ -282,7 +282,12 @@
         </section>
 
         <section id="section-shastrapath" class="hidden space-y-5">
-            <div class="glass-card rounded-3xl p-6"><h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">শাস্ত্রপাঠ / Shastrapath</h2></div>
+            <div class="glass-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">শাস্ত্রপাঠ / Shastrapath</h2>
+                <button type="button" onclick="openShastrapathAudioUpload()" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
+                    <i class="fa-solid fa-microphone-lines mr-1.5"></i>অডিও আপলোড
+                </button>
+            </div>
             <div id="shastrapath-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </section>
 
@@ -409,7 +414,7 @@
                 <div id="up-file-box" class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
                     <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer inline-block">
                         ডিভাইস থেকে ফাইল / Choose Files
-                        <input id="up-file" type="file" accept="image/*,video/*,application/pdf,.pdf" multiple onchange="handlePublicFileChange(event)" class="hidden">
+                        <input id="up-file" type="file" accept="image/*,video/*,audio/*,application/pdf,.pdf" multiple onchange="handlePublicFileChange(event)" class="hidden">
                     </label>
                     <p id="up-file-info" class="text-[11px] text-slate-400">ছবি, PDF বা ভিডিও ফাইল নির্বাচন করুন।</p>
                 </div>
@@ -1409,6 +1414,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         function clearNotifications() { notifications = []; unreadNotifCount = 0; renderNotifications(); }
         function extractYouTubeId(u) { const m = String(u || '').match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
         function isPdfUrl(url) { return /\.pdf(\?|#|$)/i.test(String(url || '')); }
+        function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac|flac)(\?|#|$)/i.test(String(url || '')); }
         function updateYouTubePreview() {
             const id = extractYouTubeId(document.getElementById('up-youtube-url')?.value);
             const box = document.getElementById('up-yt-preview');
@@ -1532,13 +1538,57 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         }
 
         function resetSearchFilters() { document.getElementById('search-input').value = ''; document.getElementById('filter-category').value = ''; document.getElementById('filter-festival').value = ''; document.getElementById('filter-year').value = ''; renderAllSections(); }
-        function openUploadModal() { document.getElementById('upload-modal').classList.replace('hidden', 'flex'); syncUploadInputMode(); }
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.replace('hidden', 'flex');
+            uploadSourceMode = 'file';
+            syncUploadInputMode();
+        }
+        function openShastrapathAudioUpload() {
+            document.getElementById('upload-modal').classList.replace('hidden', 'flex');
+            const typeSel = document.getElementById('up-type');
+            if (typeSel) typeSel.value = 'shastrapath';
+            uploadSourceMode = 'file';
+            syncUploadInputMode();
+            document.getElementById('up-file')?.setAttribute('accept', 'audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac');
+        }
         function setUploadSourceMode(mode) { uploadSourceMode = mode; syncUploadInputMode(); }
         function syncUploadInputMode() {
             const t = document.getElementById('up-type')?.value;
-            document.getElementById('up-file-box')?.classList.toggle('hidden', t === 'shastrapath' || uploadSourceMode === 'youtube');
-            document.getElementById('up-yt-box')?.classList.toggle('hidden', t !== 'shastrapath' && uploadSourceMode !== 'youtube');
-            document.getElementById('up-source-mode-box')?.classList.toggle('hidden', t !== 'sangeetpath');
+            const sourceBox = document.getElementById('up-source-mode-box');
+            const fileButton = document.getElementById('src-mode-file');
+            const ytButton = document.getElementById('src-mode-yt');
+            const fileInput = document.getElementById('up-file');
+            sourceBox?.classList.toggle('hidden', t !== 'sangeetpath' && t !== 'shastrapath');
+            if (t === 'shastrapath') {
+                if (fileButton) fileButton.innerHTML = 'অডিও আপলোড';
+                if (ytButton) ytButton.innerHTML = 'YouTube URL';
+                if (uploadSourceMode !== 'youtube') uploadSourceMode = 'file';
+                fileInput?.setAttribute('accept', 'audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac');
+                const info = document.getElementById('up-file-info');
+                if (info) info.textContent = 'অডিও ফাইল নির্বাচন করুন (MP3, M4A, WAV, OGG, AAC, FLAC)।';
+            } else if (t !== 'sangeetpath') {
+                uploadSourceMode = 'file';
+            }
+            if (t !== 'shastrapath') {
+                if (fileButton) fileButton.innerHTML = 'ফাইল আপলোড';
+                if (ytButton) ytButton.innerHTML = 'YouTube URL';
+                if (fileInput) fileInput.setAttribute('accept', 'image/*,video/*,application/pdf,.pdf');
+                const info = document.getElementById('up-file-info');
+                if (info) info.textContent = 'ছবি, PDF বা ভিডিও ফাইল নির্বাচন করুন।';
+            } else {
+                if (fileInput) fileInput.setAttribute('accept', 'audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac');
+            }
+            if (fileButton && ytButton) {
+                const fileActive = uploadSourceMode !== 'youtube';
+                fileButton.className = fileActive
+                    ? 'py-2 px-3 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-200 text-xs font-bold cursor-pointer'
+                    : 'py-2 px-3 rounded-xl bg-obsidian border border-gold-400/25 text-slate-300 text-xs font-semibold cursor-pointer';
+                ytButton.className = !fileActive
+                    ? 'py-2 px-3 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-200 text-xs font-bold cursor-pointer'
+                    : 'py-2 px-3 rounded-xl bg-obsidian border border-gold-400/25 text-slate-300 text-xs font-semibold cursor-pointer';
+            }
+            document.getElementById('up-file-box')?.classList.toggle('hidden', t === 'shastrapath' ? uploadSourceMode === 'youtube' : uploadSourceMode === 'youtube');
+            document.getElementById('up-yt-box')?.classList.toggle('hidden', uploadSourceMode !== 'youtube');
         }
         function fillTitleFromFile(file, inputId) {
             const input = document.getElementById(inputId);
@@ -1575,7 +1625,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
             try {
                 let url = '';
-                if (type === 'shastrapath' || uploadSourceMode === 'youtube') {
+                if (uploadSourceMode === 'youtube') {
                     url = (document.getElementById('up-youtube-url')?.value || '').trim();
                     if (!url) { showToast('YouTube URL দিন', 'error'); return; }
                 } else {
@@ -1622,6 +1672,13 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
             }
             if (isPdfUrl(item.url) || item.type === 'program' || item.type === 'utsav') {
                 openPdfViewer(item.title, item.url, item.id);
+                return;
+            }
+            if (isAudioUrl(item.url) || item.type === 'shastrapath') {
+                incrementMediaView(item.id);
+                window.open(item.url, '_blank', 'noopener,noreferrer');
+                renderAllSections();
+                if (isAdminAuthenticated) renderAdminDashboard();
                 return;
             }
             openImageZoom(item.title, item.url, item.id);
@@ -1751,6 +1808,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         function mediaCardHTML(item) {
             const ytId = extractYouTubeId(item.url);
             const isPdf = isPdfUrl(item.url) || item.type === 'program' || item.type === 'utsav';
+            const isAudio = isAudioUrl(item.url);
             const views = mediaViewCounts[item.id] || 0;
             const safeTitle = normalizeBanglaSpelling(String(item.title || '')).replace(/'/g, "\\'");
             const safeUrl = String(item.url || '').replace(/'/g, "\\'");
@@ -1766,6 +1824,11 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
                     <span class="text-xs font-bold text-gold-200">PDF অনুষ্ঠান সূচি / ডকুমেন্ট</span>
                     <span class="text-[11px] text-slate-400">বড় করে দেখতে View চাপুন</span>
                 </button>`;
+            } else if (isAudio) {
+                preview = `<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-midnight via-surface to-obsidian p-4">
+                    <span class="w-12 h-12 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 flex items-center justify-center text-xl"><i class="fa-solid fa-headphones"></i></span>
+                    <audio controls preload="metadata" class="w-full max-w-sm"><source src="${safeUrl}"></audio>
+                </div>`;
             } else {
                 preview = `<img loading="lazy" decoding="async" onclick="openImageZoom('${safeTitle}','${safeUrl}','${item.id}')" src="${item.url}" onerror="handleImageFallback(this, '${safeTitle}')" class="media-thumb w-full h-full object-cover cursor-zoom-in">`;
             }
